@@ -44,7 +44,7 @@ function page({ title, up, body, current }) {
 </head>
 <body>
 <header><a class="name" href="${up || './'}">${NAME}</a>
-<nav>${nav('#paintings', 'Paintings &amp; prints', 'paintings')} ${nav('about/', 'About', 'about')} ${nav('about/#contact', 'Contact', '')}</nav></header>
+<nav>${nav('#paintings', 'Paintings &amp; prints', 'paintings')} ${nav('about/', 'About &amp; contact', 'about')}</nav></header>
 ${body}
 </body>
 </html>
