@@ -1,0 +1,123 @@
+// Builds the website into _site/ from content/ and photos/.
+import fs from 'node:fs/promises';
+import path from 'node:path';
+import sharp from 'sharp';
+
+const ROOT = process.env.SITE_ROOT || process.cwd();
+const OUT = path.join(ROOT, '_site');
+const NAME = 'Renate von Buelow Wilson';
+const WIDTHS = [600, 1200, 2000];
+
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => `&#${c.charCodeAt(0)};`);
+const slugify = s => String(s).normalize('NFKD').replace(/[\u0300-\u036f]/g, '')
+  .toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '') || 'untitled';
+const warn = m => console.log(`::warning::${m}`);
+
+// Resizes one photo; the copies carry no camera or location data.
+async function processPhoto(ref) {
+  const file = path.basename(decodeURIComponent(ref));
+  const { data, info } = await sharp(path.join(ROOT, 'photos', file)).rotate().toBuffer({ resolveWithObject: true });
+  const base = slugify(file);
+  const widths = [...new Set(WIDTHS.map(w => Math.min(w, info.width)))];
+  for (const w of widths) {
+    await sharp(data).resize(w).flatten({ background: '#fff' }).toColourspace('srgb')
+      .jpeg({ quality: 84, mozjpeg: true }).toFile(path.join(OUT, 'img', `${base}-${w}.jpg`));
+  }
+  return { base, widths, w: info.width, h: info.height };
+}
+
+const picture = (p, up, sizes, alt, extra = '') => {
+  const src = w => `${up}img/${p.base}-${w}.jpg`;
+  return `<img src="${src(p.widths.at(-1))}" srcset="${p.widths.map(w => `${src(w)} ${w}w`).join(', ')}" sizes="${sizes}" width="${p.w}" height="${p.h}" alt="${esc(alt)}"${extra}>`;
+};
+
+function page({ title, up, body, current }) {
+  const nav = (href, label, id) => `<a href="${up}${href}"${current === id ? ' aria-current="page"' : ''}>${label}</a>`;
+  return `<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>${esc(title)}</title>
+<meta name="description" content="Paintings and prints by ${NAME}.">
+<link rel="stylesheet" href="${up}style.css">
+</head>
+<body>
+<header><a class="name" href="${up || './'}">${NAME}</a>
+<nav>${nav('#paintings', 'Paintings &amp; prints', 'paintings')} ${nav('about/', 'About', 'about')} ${nav('about/#contact', 'Contact', '')}</nav></header>
+${body}
+</body>
+</html>
+`;
+}
+
+const write = async (file, text) => {
+  const f = path.join(OUT, file);
+  await fs.mkdir(path.dirname(f), { recursive: true });
+  await fs.writeFile(f, text);
+};
+const redirect = to => `<!doctype html><meta charset="utf-8"><title>Moved</title><meta http-equiv="refresh" content="0; url=${to}"><a href="${to}">Continue</a>`;
+
+await fs.rm(OUT, { recursive: true, force: true });
+await fs.mkdir(path.join(OUT, 'img'), { recursive: true });
+
+// Load oldest first so a painting's address does not change when newer ones are added.
+const dir = path.join(ROOT, 'content/paintings');
+const works = [], used = new Set();
+for (const f of (await fs.readdir(dir).catch(() => [])).filter(f => f.endsWith('.json')).sort()) {
+  try {
+    const d = JSON.parse(await fs.readFile(path.join(dir, f), 'utf8'));
+    const photo = await processPhoto(d.photo);
+    const title = d.title || 'Untitled';
+    let slug = slugify(title), n = 2;
+    while (used.has(slug)) slug = `${slugify(title)}-${n++}`;
+    used.add(slug);
+    works.push({ ...d, title, slug, photo });
+  } catch (e) { warn(`Skipped ${f}: ${e.message}`); }  // one bad photo must not take the site down
+}
+works.reverse(); // newest first
+
+const details = w => [w.medium, w.size, w.year].filter(Boolean).map(esc).join(', ');
+const first = works.filter(w => w.front), shown = [...first, ...works.filter(w => !w.front)];
+
+const home = shown.length ? `<main><h1 class="hidden" id="paintings">Paintings &amp; prints</h1><ul class="grid">
+${shown.map((w, i) => `<li style="--r:${(w.photo.w / w.photo.h).toFixed(3)}"><a href="paintings/${w.slug}/" data-full="img/${w.photo.base}-${w.photo.widths.at(-1)}.jpg" data-title="${esc(w.title)}" data-details="${details(w)}">${picture(w.photo, '', '(max-width: 600px) 96vw, 45vw', w.title, i > 3 ? ' loading="lazy"' : '')}</a></li>`).join('\n')}
+</ul></main>
+<dialog id="viewer" aria-label="Painting"><img alt=""><p><strong></strong><span></span></p>
+<button class="prev" aria-label="Previous painting">&#8249;</button><button class="next" aria-label="Next painting">&#8250;</button><button class="close" aria-label="Close">&#215;</button></dialog>
+<script src="viewer.js"></script>`
+  : '<main class="about plain"><h1 id="paintings">Paintings &amp; prints</h1><p>New work will be shown here soon.</p></main>';
+await write('index.html', page({ title: NAME, up: '', body: home, current: 'paintings' }));
+
+for (const [i, w] of shown.entries()) {
+  const link = (x, label) => x ? `<a href="../${x.slug}/">${label}: ${esc(x.title)}</a>` : '<span></span>';
+  await write(`paintings/${w.slug}/index.html`, page({
+    title: `${w.title}, ${NAME}`, up: '../../', current: 'paintings',
+    body: `<main class="single">${picture(w.photo, '../../', '92vw', w.title)}
+<h1>${esc(w.title)}</h1>${details(w) ? `<p>${details(w)}</p>` : ''}
+<nav class="turn" aria-label="More paintings">${link(shown[i - 1], 'Previous')}${link(shown[i + 1], 'Next')}</nav></main>`,
+  }));
+}
+
+const about = JSON.parse(await fs.readFile(path.join(ROOT, 'content/about.json'), 'utf8'));
+let portrait = '';
+if (about.photo) try {
+  portrait = picture(await processPhoto(about.photo), '../', '(max-width: 700px) 92vw, 30rem', NAME);
+} catch (e) { warn(`Skipped the About photo: ${e.message}`); }
+await write('about/index.html', page({
+  title: `About, ${NAME}`, up: '../', current: 'about',
+  body: `<main class="about${portrait ? '' : ' plain'}">${portrait}<div><h1>About</h1>
+${String(about.text || '').split(/\r?\n\s*\r?\n/).filter(s => s.trim()).map(s => `<p>${esc(s.trim()).replace(/\n/g, '<br>')}</p>`).join('\n')}
+<h2 id="contact">Contact</h2><p>${[
+    about.email && `<a href="mailto:${esc(about.email)}">${esc(about.email)}</a>`,
+    about.phone && `<a href="tel:${esc(about.phone.replace(/[^\d+]/g, ''))}">${esc(about.phone)}</a>`].filter(Boolean).join('<br>')}</p></div></main>`,
+}));
+
+// Addresses used by the old site keep working.
+await write('paintings/index.html', redirect('../#paintings'));
+await write('contact/index.html', redirect('../about/#contact'));
+await write('404.html', `<!doctype html><meta charset="utf-8"><meta name="viewport" content="width=device-width"><title>Page not found</title><p style="font:1.2rem sans-serif;padding:2rem">This page does not exist. Go back to the start of the site to find the paintings.</p>`);
+await fs.copyFile(path.join(ROOT, 'scripts/style.css'), path.join(OUT, 'style.css'));
+await fs.copyFile(path.join(ROOT, 'scripts/viewer.js'), path.join(OUT, 'viewer.js'));
+await fs.copyFile(path.join(ROOT, 'node_modules/@fontsource-variable/ysabeau/files/ysabeau-latin-wght-normal.woff2'), path.join(OUT, 'ysabeau.woff2'));
+console.log(`Built ${works.length} paintings`);

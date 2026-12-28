@@ -1,0 +1,40 @@
+@font-face { font-family: Ysabeau; src: url(ysabeau.woff2) format("woff2"); font-weight: 100 900; font-display: swap; }
+:root { color-scheme: light; --ink: #202b22; --gutter: clamp(.5rem, 1.5vw, 1.25rem); }
+* { box-sizing: border-box; }
+body { margin: 0; background: #fff; color: var(--ink); font: 400 1.2rem/1.55 Ysabeau, "Gill Sans", sans-serif; }
+img { display: block; max-width: 100%; height: auto; }
+a { color: inherit; text-underline-offset: .25em; text-decoration-thickness: 1px; }
+:focus-visible { outline: 3px solid var(--ink); outline-offset: 3px; }
+h1, h2 { font-weight: 500; line-height: 1.15; margin: 0; text-wrap: balance; }
+h1 { font-size: 2rem; } h2 { font-size: 1.5rem; }
+.hidden { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+header { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: baseline; gap: .25rem 2rem; padding: 1.75rem var(--gutter); }
+header a { text-decoration: none; }
+header nav a { display: inline-block; padding: .4rem 0; margin-right: 1.25rem; }
+header nav a:last-child { margin-right: 0; }
+header nav a:hover, header nav a[aria-current] { text-decoration: underline; }
+.name { font-size: 1.75rem; font-weight: 500; }
+/* Rows of whole, uncropped paintings; --r is each painting's width divided by height. */
+.grid { list-style: none; margin: 0; padding: 0 var(--gutter) var(--gutter); display: flex; flex-wrap: wrap; gap: var(--gutter); }
+.grid::after { content: ""; flex: 1e4 1 0; }
+.grid li { flex: var(--r) 1 calc(var(--r) * 18rem); max-width: calc(var(--r) * 28rem); }
+.grid a { display: block; } .grid img { width: 100%; }
+#viewer { border: 0; padding: 1rem; margin: 0; width: 100vw; height: 100dvh; max-width: none; max-height: none; background: #fff; color: inherit; }
+#viewer[open] { display: grid; grid-template-rows: minmax(0, 1fr) auto; justify-items: center; align-items: center; gap: .75rem; }
+#viewer img { max-width: 100%; max-height: 100%; min-height: 0; object-fit: contain; }
+#viewer p { margin: 0; text-align: center; min-height: 3.3em; }
+#viewer strong { display: block; font-weight: 500; }
+#viewer button { position: fixed; width: 3rem; height: 3rem; border: 0; border-radius: 50%; background: #ffffffd9; color: inherit; font: 2rem/1 Ysabeau, sans-serif; cursor: pointer; }
+#viewer .close { top: .75rem; right: .75rem; } #viewer .prev { left: .75rem; top: calc(50% - 1.5rem); } #viewer .next { right: .75rem; top: calc(50% - 1.5rem); }
+.single { padding: 0 var(--gutter) 3rem; text-align: center; }
+.single > img { width: auto; max-height: 80vh; margin: 0 auto; }
+.single h1 { margin-top: 1.5rem; } .single p { margin: .35rem 0 0; }
+.turn { display: flex; justify-content: space-between; gap: 2rem; margin-top: 2.5rem; text-align: left; }
+.about { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); gap: 3rem; padding: 1.5rem var(--gutter) 4rem; align-items: start; }
+.about.plain { grid-template-columns: minmax(0, 1fr); }
+.about p { max-width: 36em; } .about h2 { margin-top: 2.5rem; }
+@media (max-width: 600px) {
+  .about { grid-template-columns: minmax(0, 1fr); }
+  .grid li { flex-basis: 100%; max-width: none; }
+  #viewer .prev, #viewer .next { top: auto; bottom: .75rem; }
+}

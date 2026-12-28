@@ -1,0 +1,17 @@
+{
+  "name": "renate-website",
+  "private": true,
+  "type": "module",
+  "engines": {
+    "node": ">=20"
+  },
+  "scripts": {
+    "build": "node scripts/build.mjs",
+    "import": "node scripts/import-old-site.mjs",
+    "test": "node --test"
+  },
+  "dependencies": {
+    "@fontsource-variable/ysabeau": "^6.0.1",
+    "sharp": "^0.35.6"
+  }
+}
