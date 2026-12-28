@@ -1,0 +1,34 @@
+# What Renate sees in the editor (https://app.pagescms.org).
+media:
+  input: photos
+  output: /photos
+  extensions: [jpg, jpeg, png, webp]
+  rename: random
+content:
+  - name: paintings
+    label: Paintings
+    type: collection
+    path: content/paintings
+    format: json
+    filename: "{year}-{month}-{day}-{hour}{minute}{second}.json"
+    subfolders: false
+    view:
+      fields: [photo, title, medium]
+      primary: title
+    fields:
+      - { name: photo, label: Photo, type: image, required: true }
+      - { name: title, label: Title, type: string, required: true, description: "Type Untitled if it has no title" }
+      - { name: medium, label: Medium, type: string, description: "For example: Oil on canvas" }
+      - { name: size, label: Size, type: string, description: "For example: 24 x 30 in" }
+      - { name: year, label: Year, type: string }
+      - { name: front, label: Show first in the gallery, type: boolean, default: false }
+  - name: about
+    label: About and contact
+    type: file
+    path: content/about.json
+    format: json
+    fields:
+      - { name: photo, label: Photo, type: image }
+      - { name: text, label: About text, type: text, description: "Leave an empty line between paragraphs" }
+      - { name: email, label: Email, type: string }
+      - { name: phone, label: Phone, type: string }
