@@ -6,6 +6,8 @@ import sharp from 'sharp';
 const ROOT = process.env.SITE_ROOT || process.cwd();
 const OUT = path.join(ROOT, '_site');
 const NAME = 'Renate von Buelow Wilson';
+// Link previews need full addresses. Update this if she moves to her own domain.
+const SITE = 'https://renatevonbuelow.github.io/';
 const WIDTHS = [600, 1200, 2000];
 
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => `&#${c.charCodeAt(0)};`);
@@ -21,6 +23,17 @@ async function trimWhite(data, info) {
   return cut > 0.04 && cut < 0.8 ? t : { data, info };
 }
 
+// The 1200 x 630 picture shown when a link is shared: one or more whole paintings, side by side.
+async function card(name, photos) {
+  const gap = 40, slot = Math.floor((1200 - gap) / photos.length) - gap;
+  const layers = await Promise.all(photos.map(async (d, i) => {
+    const { data, info } = await sharp(d).resize(slot, 550, { fit: 'inside' }).toBuffer({ resolveWithObject: true });
+    return { input: data, left: gap + i * (slot + gap) + Math.floor((slot - info.width) / 2), top: Math.floor((630 - info.height) / 2) };
+  }));
+  await sharp({ create: { width: 1200, height: 630, channels: 3, background: '#f3f4f2' } })
+    .composite(layers).jpeg({ quality: 86 }).toFile(path.join(OUT, 'img', name));
+}
+
 // Resizes one photo; the copies carry no camera or location data.
 async function processPhoto(ref) {
   const file = path.basename(decodeURIComponent(ref));
@@ -32,7 +45,8 @@ async function processPhoto(ref) {
     await sharp(data).resize(w).flatten({ background: '#fff' }).toColourspace('srgb')
       .jpeg({ quality: 84, mozjpeg: true }).toFile(path.join(OUT, 'img', `${base}-${w}.jpg`));
   }
-  return { base, widths, w: info.width, h: info.height };
+  await card(`${base}-card.jpg`, [data]);
+  return { base, widths, data, w: info.width, h: info.height };
 }
 
 const picture = (p, up, sizes, alt, extra = '') => {
@@ -40,7 +54,7 @@ const picture = (p, up, sizes, alt, extra = '') => {
   return `<img src="${src(p.widths.at(-1))}" srcset="${p.widths.map(w => `${src(w)} ${w}w`).join(', ')}" sizes="${sizes}" width="${p.w}" height="${p.h}" alt="${esc(alt)}"${extra}>`;
 };
 
-function page({ title, up, body, current }) {
+function page({ title, up, body, current, address = '', image, imageAlt = NAME, about = `Paintings and prints by ${NAME}.` }) {
   const nav = (href, label, id) => `<a href="${up}${href}"${current === id ? ' aria-current="page"' : ''}>${label}</a>`;
   return `<!doctype html>
 <html lang="en">
@@ -48,7 +62,20 @@ function page({ title, up, body, current }) {
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>${esc(title)}</title>
-<meta name="description" content="Paintings and prints by ${NAME}.">
+<meta name="description" content="${esc(about)}">
+<link rel="canonical" href="${SITE}${address}">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="${NAME}">
+<meta property="og:title" content="${esc(title)}">
+<meta property="og:description" content="${esc(about)}">
+<meta property="og:url" content="${SITE}${address}">${image ? `
+<meta property="og:image" content="${SITE}img/${image}">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="${esc(imageAlt)}">
+<meta name="twitter:card" content="summary_large_image">` : ''}
+<link rel="icon" href="${up}icon.png" type="image/png">
+<link rel="apple-touch-icon" href="${up}icon.png">
 <link rel="stylesheet" href="${up}style.css">
 </head>
 <body>
@@ -70,38 +97,45 @@ const redirect = to => `<!doctype html><meta charset="utf-8"><title>Moved</title
 await fs.rm(OUT, { recursive: true, force: true });
 await fs.mkdir(path.join(OUT, 'img'), { recursive: true });
 
-// Load oldest first so a painting's address does not change when newer ones are added.
+// A painting's address comes from its file name, not its title, so shared links
+// keep working when a title is corrected or another painting is removed.
+const address = f => 'painting-' + f.replace('.json', '').replace(/^2000-01-01-\d+-old-site-0*/, '').replace(/^(\d{4})-(\d\d)-(\d\d)-/, '$1$2$3-');
 const dir = path.join(ROOT, 'content/paintings');
-const works = [], used = new Set();
+const works = [];
 for (const f of (await fs.readdir(dir).catch(() => [])).filter(f => f.endsWith('.json')).sort()) {
   try {
     const d = JSON.parse(await fs.readFile(path.join(dir, f), 'utf8'));
     const photo = await processPhoto(d.photo);
     const title = d.title || 'Untitled';
-    let slug = slugify(title), n = 2;
-    while (used.has(slug)) slug = `${slugify(title)}-${n++}`;
-    used.add(slug);
+    const slug = slugify(address(f));
     works.push({ ...d, title, slug, photo });
   } catch (e) { warn(`Skipped ${f}: ${e.message}`); }  // one bad photo must not take the site down
 }
 works.reverse(); // newest first
 
 const details = w => [w.medium, w.size, w.year].filter(Boolean).map(esc).join(', ');
-const first = works.filter(w => w.front), shown = [...first, ...works.filter(w => !w.front)];
+// Numbered paintings come first, lowest number first; the rest follow, newest first.
+const place = w => (w.position === '' || w.position == null || Number.isNaN(Number(w.position))) ? Infinity : Number(w.position);
+const shown = [...works].sort((a, b) => place(a) === place(b) ? 0 : place(a) - place(b));
 
 const home = shown.length ? `<main><h1 class="hidden" id="paintings">Paintings &amp; prints</h1><ul class="grid">
 ${shown.map((w, i) => `<li><a href="paintings/${w.slug}/" data-full="img/${w.photo.base}-${w.photo.widths.at(-1)}.jpg" data-title="${esc(w.title)}" data-details="${details(w)}">${picture(w.photo, '', '(max-width: 600px) 45vw, 30vw', w.title, i > 3 ? ' loading="lazy"' : '')}</a></li>`).join('\n')}
 </ul></main>
-<dialog id="viewer" aria-label="Painting"><img alt=""><p><strong></strong><span></span></p>
+<dialog id="viewer" aria-label="Painting"><img alt=""><p><strong></strong><span></span><button class="share">Share</button></p>
 <button class="prev" aria-label="Previous painting">&#8249;</button><button class="next" aria-label="Next painting">&#8250;</button><button class="close" aria-label="Close">&#215;</button></dialog>
 <script src="viewer.js"></script>`
   : '<main class="about plain"><h1 id="paintings">Paintings &amp; prints</h1><p>New work will be shown here soon.</p></main>';
-await write('index.html', page({ title: NAME, up: '', body: home, current: 'paintings' }));
+if (shown.length) {
+  await card('home-card.jpg', shown.slice(0, 3).map(w => w.photo.data));
+  await sharp(shown[0].photo.data).resize(180, 180, { fit: 'cover', position: 'attention' }).png().toFile(path.join(OUT, 'icon.png'));
+}
+await write('index.html', page({ title: NAME, up: '', body: home, current: 'paintings', image: shown.length && 'home-card.jpg' }));
 
 for (const [i, w] of shown.entries()) {
   const link = (x, label) => x ? `<a href="../${x.slug}/">${label}: ${esc(x.title)}</a>` : '<span></span>';
   await write(`paintings/${w.slug}/index.html`, page({
-    title: `${w.title}, ${NAME}`, up: '../../', current: 'paintings',
+    title: `${w.title}, ${NAME}`, up: '../../', current: 'paintings', address: `paintings/${w.slug}/`,
+    image: `${w.photo.base}-card.jpg`, imageAlt: w.title, about: [details(w) && [w.medium, w.size, w.year].filter(Boolean).join(', '), `By ${NAME}`].filter(Boolean).join('. ') + '.',
     body: `<main class="single">${picture(w.photo, '../../', '92vw', w.title)}
 <h1>${esc(w.title)}</h1>${details(w) ? `<p>${details(w)}</p>` : ''}
 <nav class="turn" aria-label="More paintings">${link(shown[i - 1], 'Previous')}${link(shown[i + 1], 'Next')}</nav></main>`,
@@ -109,12 +143,14 @@ for (const [i, w] of shown.entries()) {
 }
 
 const about = JSON.parse(await fs.readFile(path.join(ROOT, 'content/about.json'), 'utf8'));
-let portrait = '';
+let portrait = '', aboutCard = shown.length && 'home-card.jpg';
 if (about.photo) try {
-  portrait = picture(await processPhoto(about.photo), '../', '(max-width: 700px) 92vw, 30rem', NAME);
+  const photo = await processPhoto(about.photo);
+  aboutCard = `${photo.base}-card.jpg`;
+  portrait = picture(photo, '../', '(max-width: 700px) 92vw, 30rem', NAME);
 } catch (e) { warn(`Skipped the About photo: ${e.message}`); }
 await write('about/index.html', page({
-  title: `About, ${NAME}`, up: '../', current: 'about',
+  title: `About, ${NAME}`, up: '../', current: 'about', address: 'about/', image: aboutCard, about: `About the painter ${NAME}, and how to contact her.`,
   body: `<main class="about${portrait ? '' : ' plain'}">${portrait}<div><h1>About</h1>
 ${String(about.text || '').split(/\r?\n\s*\r?\n/).filter(s => s.trim()).map(s => `<p>${esc(s.trim()).replace(/\n/g, '<br>')}</p>`).join('\n')}
 <h2 id="contact">Contact</h2><p>${[
