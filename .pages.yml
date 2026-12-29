@@ -21,7 +21,7 @@ content:
       - { name: medium, label: Medium, type: string, description: "For example: Oil on canvas" }
       - { name: size, label: Size, type: string, description: "For example: 24 x 30 in" }
       - { name: year, label: Year, type: string }
-      - { name: front, label: Show first in the gallery, type: boolean, default: false }
+      - { name: position, label: Position, type: number, description: "Lowest number is shown first. Paintings left blank follow, newest first" }
   - name: about
     label: About and contact
     type: file
