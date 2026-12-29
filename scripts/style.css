@@ -42,6 +42,7 @@
   /* ---- All other text ---- */
   --text-font: Ysabeau, "Gill Sans", sans-serif;
   --text-size: 1.2rem;               /* menu, About text and painting captions */
+  --share-size: 0.95rem;             /* the Share link under a full-screen painting */
   --text-line-height: 1.55;          /* space between lines; higher is airier */
   --text-color: #202b22;
   --heading-size: 2rem;              /* "About", and titles on painting pages */
@@ -265,6 +266,7 @@ header nav a[aria-current] {
   background: none;
   color: inherit;
   font: inherit;
+  font-size: var(--share-size);
   text-decoration: underline;
   text-underline-offset: 0.25em;
   text-decoration-thickness: 1px;
