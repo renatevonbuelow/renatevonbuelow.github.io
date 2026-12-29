@@ -14,9 +14,14 @@ function show(i) {
   viewer.querySelector('strong').textContent = a.dataset.title;
   viewer.querySelector('span').textContent = a.dataset.details;
 }
+// Keep the keyboard focus on the viewer as a whole, so no button gets an outline
+// unless someone is really moving between buttons with the Tab key.
+viewer.tabIndex = -1;
+viewer.style.outline = 'none';
+viewer.addEventListener('click', e => { if (e.detail > 0 && viewer.open) viewer.focus(); });
 links.forEach((a, i) => a.addEventListener('click', e => {
   if (e.metaKey || e.ctrlKey || e.shiftKey) return; // let people open a new tab
-  e.preventDefault(); show(i); viewer.showModal();
+  e.preventDefault(); show(i); viewer.showModal(); viewer.focus();
 }));
 viewer.querySelector('.prev').onclick = () => show(now - 1);
 viewer.querySelector('.next').onclick = () => show(now + 1);
