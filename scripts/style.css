@@ -27,7 +27,7 @@
 
   /* ---- Her name at the top of every page ---- */
   --title-font: Montserrat, sans-serif;
-  --title-size: 1.5rem;             /* largest size, on a computer */
+  --title-size: 1.3rem;             /* largest size, on a computer */
   --title-size-phone: 4.4vw;         /* on small screens: a share of the screen width */
   --title-weight: 600;               /* thickness: 400 normal, 600 semi-bold, 700 bold */
   --title-spacing: 0.115em;          /* gap between letters; 0 for none */
