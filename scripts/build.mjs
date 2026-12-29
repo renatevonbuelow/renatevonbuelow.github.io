@@ -13,10 +13,19 @@ const slugify = s => String(s).normalize('NFKD').replace(/[\u0300-\u036f]/g, '')
   .toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '') || 'untitled';
 const warn = m => console.log(`::warning::${m}`);
 
+// Removes a plain white border around a painting. Thin edges are left alone, because
+// they may be pale paint. The original in photos/ is never changed.
+async function trimWhite(data, info) {
+  const t = await sharp(data).trim({ background: '#fff', threshold: 12 }).toBuffer({ resolveWithObject: true }).catch(() => null);
+  const cut = t && Math.max(1 - t.info.width / info.width, 1 - t.info.height / info.height);
+  return cut > 0.04 && cut < 0.8 ? t : { data, info };
+}
+
 // Resizes one photo; the copies carry no camera or location data.
 async function processPhoto(ref) {
   const file = path.basename(decodeURIComponent(ref));
-  const { data, info } = await sharp(path.join(ROOT, 'photos', file)).rotate().toBuffer({ resolveWithObject: true });
+  let { data, info } = await sharp(path.join(ROOT, 'photos', file)).rotate().toBuffer({ resolveWithObject: true });
+  ({ data, info } = await trimWhite(data, info));
   const base = slugify(file);
   const widths = [...new Set(WIDTHS.map(w => Math.min(w, info.width)))];
   for (const w of widths) {
@@ -81,7 +90,7 @@ const details = w => [w.medium, w.size, w.year].filter(Boolean).map(esc).join(',
 const first = works.filter(w => w.front), shown = [...first, ...works.filter(w => !w.front)];
 
 const home = shown.length ? `<main><h1 class="hidden" id="paintings">Paintings &amp; prints</h1><ul class="grid">
-${shown.map((w, i) => `<li style="--r:${(w.photo.w / w.photo.h).toFixed(3)}"><a href="paintings/${w.slug}/" data-full="img/${w.photo.base}-${w.photo.widths.at(-1)}.jpg" data-title="${esc(w.title)}" data-details="${details(w)}">${picture(w.photo, '', '(max-width: 600px) 96vw, 45vw', w.title, i > 3 ? ' loading="lazy"' : '')}</a></li>`).join('\n')}
+${shown.map((w, i) => `<li><a href="paintings/${w.slug}/" data-full="img/${w.photo.base}-${w.photo.widths.at(-1)}.jpg" data-title="${esc(w.title)}" data-details="${details(w)}">${picture(w.photo, '', '(max-width: 600px) 45vw, 30vw', w.title, i > 3 ? ' loading="lazy"' : '')}</a></li>`).join('\n')}
 </ul></main>
 <dialog id="viewer" aria-label="Painting"><img alt=""><p><strong></strong><span></span></p>
 <button class="prev" aria-label="Previous painting">&#8249;</button><button class="next" aria-label="Next painting">&#8250;</button><button class="close" aria-label="Close">&#215;</button></dialog>
