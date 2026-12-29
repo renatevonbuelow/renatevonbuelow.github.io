@@ -242,6 +242,7 @@ header nav a[aria-current] {
   max-height: 100%;
   min-height: 0;
   object-fit: contain;
+  cursor: zoom-in;                   /* click opens it at full resolution */
 }
 
 /* Caption: title, details and the Share button. */
@@ -309,7 +310,14 @@ header nav a[aria-current] {
   text-align: center;
 }
 
-.single > img {
+.single .original {
+  display: block;
+  width: fit-content;
+  margin: 0 auto;
+  cursor: zoom-in;
+}
+
+.single img {
   width: auto;
   max-height: 80vh;
   margin: 0 auto;
