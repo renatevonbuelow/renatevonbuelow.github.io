@@ -11,6 +11,7 @@ function show(i) {
   img.removeAttribute('src'); // do not leave the last painting above the new title
   img.src = a.dataset.full;
   img.alt = a.dataset.title;
+  img.setAttribute('aria-label', `${a.dataset.title}, open at full size`);
   viewer.querySelector('strong').textContent = a.dataset.title;
   viewer.querySelector('span').textContent = a.dataset.details;
 }
@@ -23,6 +24,13 @@ links.forEach((a, i) => a.addEventListener('click', e => {
   if (e.metaKey || e.ctrlKey || e.shiftKey) return; // let people open a new tab
   e.preventDefault(); show(i); viewer.showModal(); viewer.focus();
 }));
+// Clicking the enlarged painting opens it alone, at full resolution, in a new tab.
+const openOriginal = () => window.open(new URL(links[now].dataset.original, location.href), '_blank', 'noopener');
+img.tabIndex = 0;
+img.setAttribute('role', 'button');
+img.title = 'Open at full size';
+img.onclick = openOriginal;
+img.onkeydown = e => { if (e.key === 'Enter') openOriginal(); };
 viewer.querySelector('.prev').onclick = () => show(now - 1);
 viewer.querySelector('.next').onclick = () => show(now + 1);
 // Phones open their own share menu; computers copy the link to this painting.
