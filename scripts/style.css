@@ -1,44 +1,367 @@
+/* ==========================================================================
+   STYLE SHEET FOR RENATE'S WEBSITE
+
+   To change how the site looks, edit the SETTINGS section just below.
+   You should rarely need to touch anything after it.
+
+   How to edit safely:
+   - Change only the value between the colon and the semicolon.
+   - Keep the semicolon at the end of the line.
+   - Sizes in "rem": 1rem is normal browser text size (usually 16 pixels),
+     so 1.5rem is one and a half times that. Go in steps of about 0.1.
+   - Colours are codes such as #626262. Search the web for "colour picker"
+     to find the code for any colour.
+   - Notes between slash-star marks, like this one, do not affect the site.
+   ========================================================================== */
+
+/* Loads the Montserrat font for the title. This line must stay above all the
+   styles. If you change the title font or its weight, change it here too. */
 @import url('https://fonts.googleapis.com/css2?family=Montserrat:wght@600&display=swap');
-@font-face { font-family: Ysabeau; src: url(ysabeau.woff2) format("woff2"); font-weight: 100 900; font-display: swap; }
-:root { color-scheme: light; --ink: #202b22; --gutter: clamp(.5rem, 1.5vw, 1.25rem); }
-* { box-sizing: border-box; }
-body { margin: 0; background: #fff; color: var(--ink); font: 400 1.2rem/1.55 Ysabeau, "Gill Sans", sans-serif; }
-img { display: block; max-width: 100%; height: auto; }
-a { color: inherit; text-underline-offset: .25em; text-decoration-thickness: 1px; }
-:focus-visible { outline: 3px solid var(--ink); outline-offset: 3px; }
-h1, h2 { font-weight: 500; line-height: 1.15; margin: 0; text-wrap: balance; }
-h1 { font-size: 2rem; } h2 { font-size: 1.5rem; }
-.hidden { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
-header { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: baseline; gap: .25rem 2rem; padding: 1.75rem var(--gutter); }
-header a { text-decoration: none; }
-header nav a { display: inline-block; padding: .4rem 0; margin-right: 1.25rem; }
-header nav a:last-child { margin-right: 0; }
-header nav a:hover, header nav a[aria-current] { text-decoration: underline; }
-.name { font: 600 clamp(1rem, 4.4vw, 2.25rem)/1.3 Montserrat, sans-serif; letter-spacing: .115em; text-transform: uppercase; color: #626262; }
-/* Equal square tiles; each painting is shown whole and centred in its tile. */
-.grid { list-style: none; margin: 0; padding: 0 var(--gutter) var(--gutter); display: grid; grid-template-columns: repeat(auto-fill, minmax(min(18rem, 42vw), 1fr)); gap: var(--gutter); }
-.grid li { min-width: 0; }
-.grid a { display: block; position: relative; aspect-ratio: 1; background: #f3f4f2; }
-.grid a:hover { background: #e9ebe7; }
-/* Fixed box inside the tile, so every browser centres the painting both ways. */
-.grid img { position: absolute; top: 9%; left: 9%; width: 82%; height: 82%; object-fit: contain; object-position: center; }
-#viewer { border: 0; padding: 1rem; margin: 0; width: 100vw; height: 100dvh; max-width: none; max-height: none; background: #fff; color: inherit; }
-#viewer[open] { display: grid; grid-template-rows: minmax(0, 1fr) auto; justify-items: center; align-items: center; gap: .75rem; }
-#viewer img { max-width: 100%; max-height: 100%; min-height: 0; object-fit: contain; }
-#viewer p { margin: 0; text-align: center; min-height: 3.3em; }
-#viewer p span { display: block; }
-#viewer strong { display: block; font-weight: 500; }
-#viewer .share { border: 0; background: none; color: inherit; font: inherit; text-decoration: underline; text-underline-offset: .25em; text-decoration-thickness: 1px; padding: .4rem 1rem; cursor: pointer; }
-#viewer > button { position: fixed; width: 3rem; height: 3rem; border: 0; border-radius: 50%; background: #ffffffd9; color: inherit; font: 2rem/1 Ysabeau, sans-serif; cursor: pointer; }
-#viewer .close { top: .75rem; right: .75rem; } #viewer .prev { left: .75rem; top: calc(50% - 1.5rem); } #viewer .next { right: .75rem; top: calc(50% - 1.5rem); }
-.single { padding: 0 var(--gutter) 3rem; text-align: center; }
-.single > img { width: auto; max-height: 80vh; margin: 0 auto; }
-.single h1 { margin-top: 1.5rem; } .single p { margin: .35rem 0 0; }
-.turn { display: flex; justify-content: space-between; gap: 2rem; margin-top: 2.5rem; text-align: left; }
-.about { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); gap: 3rem; padding: 1.5rem var(--gutter) 4rem; align-items: start; }
-.about.plain { grid-template-columns: minmax(0, 1fr); }
-.about p { max-width: 36em; } .about h2 { margin-top: 2.5rem; }
+
+
+/* ==========================================================================
+   SETTINGS
+   ========================================================================== */
+
+:root {
+
+  /* ---- Her name at the top of every page ---- */
+  --title-font: Montserrat, sans-serif;
+  --title-size: 1.25rem;             /* largest size, on a computer */
+  --title-size-phone: 4.4vw;         /* on small screens: a share of the screen width */
+  --title-weight: 600;               /* thickness: 400 normal, 600 semi-bold, 700 bold */
+  --title-spacing: 0.115em;          /* gap between letters; 0 for none */
+  --title-capitals: uppercase;       /* use "none" for Renate von Buelow Wilson */
+  --title-color: #626262;
+
+  /* ---- All other text ---- */
+  --text-font: Ysabeau, "Gill Sans", sans-serif;
+  --text-size: 1.2rem;               /* menu, About text and painting captions */
+  --text-line-height: 1.55;          /* space between lines; higher is airier */
+  --text-color: #202b22;
+  --heading-size: 2rem;              /* "About", and titles on painting pages */
+  --subheading-size: 1.5rem;         /* "Contact" */
+
+  /* ---- Page ---- */
+  --page-background: #ffffff;
+  --page-gap: clamp(0.5rem, 1.5vw, 1.25rem);  /* page edges, and gaps between tiles:
+                                                 smallest, preferred, largest */
+
+  /* ---- Gallery tiles ---- */
+  --tile-size: 18rem;                /* smallest tile width; smaller fits more per row */
+  --tile-background: #f3f4f2;
+  --tile-background-hover: #e9ebe7;  /* when the mouse is over a tile */
+  --tile-margin: 9%;                 /* space around the painting inside its tile */
+}
+
+
+/* ==========================================================================
+   THE REST: how the settings are used
+   ========================================================================== */
+
+/* ---- Basics for every page ---- */
+
+@font-face {
+  font-family: Ysabeau;
+  src: url(ysabeau.woff2) format("woff2");
+  font-weight: 100 900;
+  font-display: swap;
+}
+
+:root {
+  color-scheme: light;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  background: var(--page-background);
+  color: var(--text-color);
+  font-family: var(--text-font);
+  font-size: var(--text-size);
+  font-weight: 400;
+  line-height: var(--text-line-height);
+}
+
+img {
+  display: block;
+  max-width: 100%;
+  height: auto;
+}
+
+a {
+  color: inherit;
+  text-underline-offset: 0.25em;
+  text-decoration-thickness: 1px;
+}
+
+/* Outline shown when moving around with the keyboard. Please keep it. */
+:focus-visible {
+  outline: 3px solid var(--text-color);
+  outline-offset: 3px;
+}
+
+h1,
+h2 {
+  margin: 0;
+  font-weight: 500;
+  line-height: 1.15;
+  text-wrap: balance;
+}
+
+h1 {
+  font-size: var(--heading-size);
+}
+
+h2 {
+  font-size: var(--subheading-size);
+}
+
+/* Text for screen readers and search engines, not shown on the page. */
+.hidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+}
+
+
+/* ---- Top of the page: her name and the menu ---- */
+
+header {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: 0.25rem 2rem;
+  padding: 1.75rem var(--page-gap);
+}
+
+header a {
+  text-decoration: none;
+}
+
+.name {
+  font-family: var(--title-font);
+  font-size: clamp(1rem, var(--title-size-phone), var(--title-size));
+  font-weight: var(--title-weight);
+  line-height: 1.3;
+  letter-spacing: var(--title-spacing);
+  text-transform: var(--title-capitals);
+  color: var(--title-color);
+}
+
+header nav a {
+  display: inline-block;
+  margin-right: 1.25rem;
+  padding: 0.4rem 0;
+}
+
+header nav a:last-child {
+  margin-right: 0;
+}
+
+/* Underlines the current page, and any link the mouse is over. */
+header nav a:hover,
+header nav a[aria-current] {
+  text-decoration: underline;
+}
+
+
+/* ---- Gallery: equal square tiles, each painting whole and centred ---- */
+
+.grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(var(--tile-size), 42vw), 1fr));
+  gap: var(--page-gap);
+  margin: 0;
+  padding: 0 var(--page-gap) var(--page-gap);
+  list-style: none;
+}
+
+.grid li {
+  min-width: 0;
+}
+
+.grid a {
+  display: block;
+  position: relative;
+  aspect-ratio: 1;
+  background: var(--tile-background);
+}
+
+.grid a:hover {
+  background: var(--tile-background-hover);
+}
+
+.grid img {
+  position: absolute;
+  top: var(--tile-margin);
+  left: var(--tile-margin);
+  width: calc(100% - 2 * var(--tile-margin));
+  height: calc(100% - 2 * var(--tile-margin));
+  object-fit: contain;
+  object-position: center;
+}
+
+
+/* ---- Full-screen view, when a painting is clicked ---- */
+
+#viewer {
+  width: 100vw;
+  height: 100dvh;
+  max-width: none;
+  max-height: none;
+  margin: 0;
+  padding: 1rem;
+  border: 0;
+  background: var(--page-background);
+  color: inherit;
+}
+
+#viewer[open] {
+  display: grid;
+  grid-template-rows: minmax(0, 1fr) auto;
+  justify-items: center;
+  align-items: center;
+  gap: 0.75rem;
+}
+
+#viewer img {
+  max-width: 100%;
+  max-height: 100%;
+  min-height: 0;
+  object-fit: contain;
+}
+
+/* Caption: title, details and the Share button. */
+#viewer p {
+  min-height: 3.3em;
+  margin: 0;
+  text-align: center;
+}
+
+#viewer p span {
+  display: block;
+}
+
+#viewer strong {
+  display: block;
+  font-weight: 500;
+}
+
+#viewer .share {
+  padding: 0.4rem 1rem;
+  border: 0;
+  background: none;
+  color: inherit;
+  font: inherit;
+  text-decoration: underline;
+  text-underline-offset: 0.25em;
+  text-decoration-thickness: 1px;
+  cursor: pointer;
+}
+
+/* The round previous, next and close buttons. */
+#viewer > button {
+  position: fixed;
+  width: 3rem;
+  height: 3rem;
+  border: 0;
+  border-radius: 50%;
+  background: #ffffffd9;
+  color: inherit;
+  font: 2rem/1 var(--text-font);
+  cursor: pointer;
+}
+
+#viewer .close {
+  top: 0.75rem;
+  right: 0.75rem;
+}
+
+#viewer .prev {
+  top: calc(50% - 1.5rem);
+  left: 0.75rem;
+}
+
+#viewer .next {
+  top: calc(50% - 1.5rem);
+  right: 0.75rem;
+}
+
+
+/* ---- A painting's own page, opened from a shared link ---- */
+
+.single {
+  padding: 0 var(--page-gap) 3rem;
+  text-align: center;
+}
+
+.single > img {
+  width: auto;
+  max-height: 80vh;
+  margin: 0 auto;
+}
+
+.single h1 {
+  margin-top: 1.5rem;
+}
+
+.single p {
+  margin: 0.35rem 0 0;
+}
+
+/* Previous and Next links. */
+.turn {
+  display: flex;
+  justify-content: space-between;
+  gap: 2rem;
+  margin-top: 2.5rem;
+  text-align: left;
+}
+
+
+/* ---- About and contact page ---- */
+
+.about {
+  display: grid;
+  grid-template-columns: minmax(0, 5fr) minmax(0, 7fr);  /* photo, then text */
+  align-items: start;
+  gap: 3rem;
+  padding: 1.5rem var(--page-gap) 4rem;
+}
+
+/* Used when there is no photo. */
+.about.plain {
+  grid-template-columns: minmax(0, 1fr);
+}
+
+.about p {
+  max-width: 36em;
+}
+
+.about h2 {
+  margin-top: 2.5rem;
+}
+
+
+/* ---- Changes for phones (screens up to 600 pixels wide) ---- */
+
 @media (max-width: 600px) {
-  .about { grid-template-columns: minmax(0, 1fr); }
-  #viewer .prev, #viewer .next { top: auto; bottom: .75rem; }
+  /* Photo above the text instead of beside it. */
+  .about {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  /* Previous and next buttons move to the bottom, within thumb reach. */
+  #viewer .prev,
+  #viewer .next {
+    top: auto;
+    bottom: 0.75rem;
+  }
 }
