@@ -45,6 +45,9 @@ async function processPhoto(ref) {
     await sharp(data).resize(w).flatten({ background: '#fff' }).toColourspace('srgb')
       .jpeg({ quality: 84, mozjpeg: true }).toFile(path.join(OUT, 'img', `${base}-${w}.jpg`));
   }
+  // Full resolution, opened by clicking a painting that is already enlarged.
+  await sharp(data).flatten({ background: '#fff' }).toColourspace('srgb')
+    .jpeg({ quality: 92, mozjpeg: true }).toFile(path.join(OUT, 'img', `${base}-full.jpg`));
   await card(`${base}-card.jpg`, [data]);
   return { base, widths, data, w: info.width, h: info.height };
 }
@@ -119,7 +122,7 @@ const place = w => (w.position === '' || w.position == null || Number.isNaN(Numb
 const shown = [...works].sort((a, b) => place(a) === place(b) ? 0 : place(a) - place(b));
 
 const home = shown.length ? `<main><h1 class="hidden" id="paintings">Paintings &amp; prints</h1><ul class="grid">
-${shown.map((w, i) => `<li><a href="paintings/${w.slug}/" data-full="img/${w.photo.base}-${w.photo.widths.at(-1)}.jpg" data-title="${esc(w.title)}" data-details="${details(w)}">${picture(w.photo, '', '(max-width: 600px) 45vw, 30vw', w.title, i > 3 ? ' loading="lazy"' : '')}</a></li>`).join('\n')}
+${shown.map((w, i) => `<li><a href="paintings/${w.slug}/" data-full="img/${w.photo.base}-${w.photo.widths.at(-1)}.jpg" data-original="img/${w.photo.base}-full.jpg" data-title="${esc(w.title)}" data-details="${details(w)}">${picture(w.photo, '', '(max-width: 600px) 45vw, 30vw', w.title, i > 3 ? ' loading="lazy"' : '')}</a></li>`).join('\n')}
 </ul></main>
 <dialog id="viewer" aria-label="Painting"><img alt=""><p><strong></strong><span></span><button class="share">Share</button></p>
 <button class="prev" aria-label="Previous painting">&#8249;</button><button class="next" aria-label="Next painting">&#8250;</button><button class="close" aria-label="Close">&#215;</button></dialog>
@@ -136,7 +139,7 @@ for (const [i, w] of shown.entries()) {
   await write(`paintings/${w.slug}/index.html`, page({
     title: `${w.title}, ${NAME}`, up: '../../', current: 'paintings', address: `paintings/${w.slug}/`,
     image: `${w.photo.base}-card.jpg`, imageAlt: w.title, about: [details(w) && [w.medium, w.size, w.year].filter(Boolean).join(', '), `By ${NAME}`].filter(Boolean).join('. ') + '.',
-    body: `<main class="single">${picture(w.photo, '../../', '92vw', w.title)}
+    body: `<main class="single"><a class="original" href="../../img/${w.photo.base}-full.jpg" target="_blank" rel="noopener" title="Open at full size">${picture(w.photo, '../../', '92vw', w.title)}</a>
 <h1>${esc(w.title)}</h1>${details(w) ? `<p>${details(w)}</p>` : ''}
 <nav class="turn" aria-label="More paintings">${link(shown[i - 1], 'Previous')}${link(shown[i + 1], 'Next')}</nav></main>`,
   }));
