@@ -2,10 +2,12 @@
 const viewer = document.getElementById('viewer');
 const links = [...document.querySelectorAll('.grid a')];
 const img = viewer.querySelector('img');
+const share = viewer.querySelector('.share');
 let now = 0, startX = null;
 function show(i) {
   now = (i + links.length) % links.length;
   const a = links[now];
+  share.textContent = 'Share';
   img.removeAttribute('src'); // do not leave the last painting above the new title
   img.src = a.dataset.full;
   img.alt = a.dataset.title;
@@ -18,6 +20,16 @@ links.forEach((a, i) => a.addEventListener('click', e => {
 }));
 viewer.querySelector('.prev').onclick = () => show(now - 1);
 viewer.querySelector('.next').onclick = () => show(now + 1);
+// Phones open their own share menu; computers copy the link to this painting.
+share.onclick = async () => {
+  const a = links[now], phone = matchMedia('(pointer: coarse)').matches;
+  try {
+    if (phone && navigator.share) await navigator.share({ title: a.dataset.title, url: a.href });
+    else { await navigator.clipboard.writeText(a.href); share.textContent = 'Link copied'; }
+  } catch (e) {
+    if (e.name !== 'AbortError') location.href = a.href; // the painting's own page has the link in the address bar
+  }
+};
 viewer.querySelector('.close').onclick = () => viewer.close();
 viewer.addEventListener('click', e => { if (e.target === viewer) viewer.close(); });
 viewer.addEventListener('keydown', e => {
