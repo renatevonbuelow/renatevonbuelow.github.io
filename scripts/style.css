@@ -26,8 +26,10 @@ header nav a:hover, header nav a[aria-current] { text-decoration: underline; }
 #viewer[open] { display: grid; grid-template-rows: minmax(0, 1fr) auto; justify-items: center; align-items: center; gap: .75rem; }
 #viewer img { max-width: 100%; max-height: 100%; min-height: 0; object-fit: contain; }
 #viewer p { margin: 0; text-align: center; min-height: 3.3em; }
+#viewer p span { display: block; }
 #viewer strong { display: block; font-weight: 500; }
-#viewer button { position: fixed; width: 3rem; height: 3rem; border: 0; border-radius: 50%; background: #ffffffd9; color: inherit; font: 2rem/1 Ysabeau, sans-serif; cursor: pointer; }
+#viewer .share { border: 0; background: none; color: inherit; font: inherit; text-decoration: underline; text-underline-offset: .25em; text-decoration-thickness: 1px; padding: .4rem 1rem; cursor: pointer; }
+#viewer > button { position: fixed; width: 3rem; height: 3rem; border: 0; border-radius: 50%; background: #ffffffd9; color: inherit; font: 2rem/1 Ysabeau, sans-serif; cursor: pointer; }
 #viewer .close { top: .75rem; right: .75rem; } #viewer .prev { left: .75rem; top: calc(50% - 1.5rem); } #viewer .next { right: .75rem; top: calc(50% - 1.5rem); }
 .single { padding: 0 var(--gutter) 3rem; text-align: center; }
 .single > img { width: auto; max-height: 80vh; margin: 0 auto; }
