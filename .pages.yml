@@ -18,6 +18,7 @@ content:
     fields:
       - { name: photo, label: Photo, type: image, required: true }
       - { name: title, label: Title, type: string, required: true, description: "Type Untitled if it has no title" }
+      - { name: description, label: What it shows, type: string, description: "A few plain words for search engines, such as: Red geraniums in a clay pot" }
       - { name: medium, label: Medium, type: string, description: "For example: Oil on canvas" }
       - { name: size, label: Size, type: string, description: "For example: 24 x 30 in" }
       - { name: year, label: Year, type: string }
