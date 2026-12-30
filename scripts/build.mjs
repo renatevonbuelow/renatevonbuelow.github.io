@@ -7,7 +7,8 @@ const ROOT = process.env.SITE_ROOT || process.cwd();
 const OUT = path.join(ROOT, '_site');
 const NAME = 'Renate von Buelow Wilson';
 // Link previews need full addresses. Update this if she moves to her own domain.
-const SITE = 'https://renatevonbuelow.github.io/';
+//const SITE = 'https://renatevonbuelow.github.io/';
+const SITE = 'https://renatevonbuelow.com/';
 const WIDTHS = [600, 1200, 2000];
 
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => `&#${c.charCodeAt(0)};`);
@@ -85,6 +86,8 @@ function page({ title, up, body, current, address = '', image, imageAlt = NAME, 
 <header><a class="name" href="${up || './'}">${NAME}</a>
 <nav>${nav('#paintings', 'Paintings &amp; prints', 'paintings')} ${nav('about/', 'About &amp; contact', 'about')}</nav></header>
 ${body}
+<script data-goatcounter="https://renatevonbuelow.goatcounter.com/count"
+        async src="//gc.zgo.at/count.js"></script>
 </body>
 </html>
 `;
