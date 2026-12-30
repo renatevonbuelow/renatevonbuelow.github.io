@@ -58,7 +58,7 @@ const picture = (p, up, sizes, alt, extra = '') => {
   return `<img src="${src(p.widths.at(-1))}" srcset="${p.widths.map(w => `${src(w)} ${w}w`).join(', ')}" sizes="${sizes}" width="${p.w}" height="${p.h}" alt="${esc(alt)}"${extra}>`;
 };
 
-function page({ title, up, body, current, address = '', image, imageAlt = NAME, about = `Paintings and prints by ${NAME}.` }) {
+function page({ title, up, body, current, address = '', image, imageAlt = NAME, facts, about = `Paintings and prints by ${NAME}, an artist in Concord, Massachusetts. Flowers, gardens and still life.` }) {
   const nav = (href, label, id) => `<a href="${up}${href}"${current === id ? ' aria-current="page"' : ''}>${label}</a>`;
   return `<!doctype html>
 <html lang="en">
@@ -80,7 +80,8 @@ function page({ title, up, body, current, address = '', image, imageAlt = NAME, 
 <meta name="twitter:card" content="summary_large_image">` : ''}
 <link rel="icon" href="${up}icon.png" type="image/png">
 <link rel="apple-touch-icon" href="${up}icon.png">
-<link rel="stylesheet" href="${up}style.css">
+<link rel="stylesheet" href="${up}style.css">${facts ? `
+<script type="application/ld+json">${JSON.stringify({ '@context': 'https://schema.org', ...facts }).replace(/</g, '\\u003c')}</script>` : ''}
 </head>
 <body>
 <header><a class="name" href="${up || './'}">${NAME}</a>
@@ -120,12 +121,15 @@ for (const f of (await fs.readdir(dir).catch(() => [])).filter(f => f.endsWith('
 works.reverse(); // newest first
 
 const details = w => [w.medium, w.size, w.year].filter(Boolean).map(esc).join(', ');
+// Words for search engines and screen readers: the title, plus what the painting shows if that is filled in.
+const alt = w => w.description ? `${w.title}: ${w.description}` : w.title;
+const artist = { '@type': 'Person', '@id': `${SITE}#artist`, name: NAME, url: SITE, jobTitle: 'Artist' };
 // Numbered paintings come first, lowest number first; the rest follow, newest first.
 const place = w => (w.position === '' || w.position == null || Number.isNaN(Number(w.position))) ? Infinity : Number(w.position);
 const shown = [...works].sort((a, b) => place(a) === place(b) ? 0 : place(a) - place(b));
 
-const home = shown.length ? `<main><h1 class="hidden" id="paintings">Paintings &amp; prints</h1><ul class="grid">
-${shown.map((w, i) => `<li><a href="paintings/${w.slug}/" data-full="img/${w.photo.base}-${w.photo.widths.at(-1)}.jpg" data-original="img/${w.photo.base}-full.jpg" data-title="${esc(w.title)}" data-details="${details(w)}">${picture(w.photo, '', '(max-width: 600px) 45vw, 30vw', w.title, i > 3 ? ' loading="lazy"' : '')}</a></li>`).join('\n')}
+const home = shown.length ? `<main><h1 class="hidden" id="paintings">Paintings &amp; prints by ${NAME}</h1><ul class="grid">
+${shown.map((w, i) => `<li><a href="paintings/${w.slug}/" data-full="img/${w.photo.base}-${w.photo.widths.at(-1)}.jpg" data-original="img/${w.photo.base}-full.jpg" data-title="${esc(w.title)}" data-details="${details(w)}">${picture(w.photo, '', '(max-width: 600px) 45vw, 30vw', alt(w), i > 3 ? ' loading="lazy"' : '')}</a></li>`).join('\n')}
 </ul></main>
 <dialog id="viewer" aria-label="Painting"><img alt=""><p><strong></strong><span></span><button class="share">Share</button></p>
 <button class="prev" aria-label="Previous painting">&#8249;</button><button class="next" aria-label="Next painting">&#8250;</button><button class="close" aria-label="Close">&#215;</button></dialog>
@@ -135,14 +139,17 @@ if (shown.length) {
   await card('home-card.jpg', shown.slice(0, 3).map(w => w.photo.data));
   await sharp(shown[0].photo.data).resize(180, 180, { fit: 'cover', position: 'attention' }).png().toFile(path.join(OUT, 'icon.png'));
 }
-await write('index.html', page({ title: NAME, up: '', body: home, current: 'paintings', image: shown.length && 'home-card.jpg' }));
+await write('index.html', page({ title: `${NAME} | Paintings and prints, Concord, Massachusetts`, up: '', body: home, facts: artist, current: 'paintings', image: shown.length && 'home-card.jpg' }));
 
 for (const [i, w] of shown.entries()) {
   const link = (x, label) => x ? `<a href="../${x.slug}/">${label}: ${esc(x.title)}</a>` : '<span></span>';
   await write(`paintings/${w.slug}/index.html`, page({
-    title: `${w.title}, ${NAME}`, up: '../../', current: 'paintings', address: `paintings/${w.slug}/`,
-    image: `${w.photo.base}-card.jpg`, imageAlt: w.title, about: [details(w) && [w.medium, w.size, w.year].filter(Boolean).join(', '), `By ${NAME}`].filter(Boolean).join('. ') + '.',
-    body: `<main class="single"><a class="original" href="../../img/${w.photo.base}-full.jpg" target="_blank" rel="noopener" title="Open at full size">${picture(w.photo, '../../', '92vw', w.title)}</a>
+    title: `${alt(w)}, by ${NAME}`, up: '../../', current: 'paintings', address: `paintings/${w.slug}/`,
+    image: `${w.photo.base}-card.jpg`, imageAlt: alt(w),
+    facts: { '@type': 'VisualArtwork', name: w.title, url: `${SITE}paintings/${w.slug}/`, image: `${SITE}img/${w.photo.base}-${w.photo.widths.at(-1)}.jpg`,
+      description: w.description || undefined, artMedium: w.medium || undefined, size: w.size || undefined, dateCreated: w.year || undefined, creator: artist },
+    about: [w.description, details(w) && [w.medium, w.size, w.year].filter(Boolean).join(', '), `By ${NAME}`].filter(Boolean).join('. ') + '.',
+    body: `<main class="single"><a class="original" href="../../img/${w.photo.base}-full.jpg" target="_blank" rel="noopener" title="Open at full size">${picture(w.photo, '../../', '92vw', alt(w))}</a>
 <h1>${esc(w.title)}</h1>${details(w) ? `<p>${details(w)}</p>` : ''}
 <nav class="turn" aria-label="More paintings">${link(shown[i - 1], 'Previous')}${link(shown[i + 1], 'Next')}</nav></main>`,
   }));
@@ -156,7 +163,7 @@ if (about.photo) try {
   portrait = picture(photo, '../', '(max-width: 700px) 92vw, 30rem', NAME);
 } catch (e) { warn(`Skipped the About photo: ${e.message}`); }
 await write('about/index.html', page({
-  title: `About, ${NAME}`, up: '../', current: 'about', address: 'about/', image: aboutCard, about: `About the painter ${NAME}, and how to contact her.`,
+  title: `About ${NAME}, artist in Concord, Massachusetts`, up: '../', current: 'about', address: 'about/', image: aboutCard, about: `About the painter ${NAME}, and how to contact her.`,
   body: `<main class="about${portrait ? '' : ' plain'}">${portrait}<div><h1>About</h1>
 ${String(about.text || '').split(/\r?\n\s*\r?\n/).filter(s => s.trim()).map(s => `<p>${esc(s.trim()).replace(/\n/g, '<br>')}</p>`).join('\n')}
 <h2 id="contact">Contact</h2><p>${[
@@ -164,10 +171,19 @@ ${String(about.text || '').split(/\r?\n\s*\r?\n/).filter(s => s.trim()).map(s =>
     about.phone && `<a href="tel:${esc(about.phone.replace(/[^\d+]/g, ''))}">${esc(about.phone)}</a>`].filter(Boolean).join('<br>')}</p></div></main>`,
 }));
 
+// Lists every page and painting for search engines.
+const entry = (address, w) => `<url><loc>${SITE}${address}</loc>${w ? `<image:image><image:loc>${SITE}img/${w.photo.base}-${w.photo.widths.at(-1)}.jpg</image:loc></image:image>` : ''}</url>`;
+await write('sitemap.xml', `<?xml version="1.0" encoding="UTF-8"?>
+<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:image="http://www.google.com/schemas/sitemap-image/1.1">
+${[entry(''), entry('about/'), ...shown.map(w => entry(`paintings/${w.slug}/`, w))].join('\n')}
+</urlset>
+`);
+await write('robots.txt', `User-agent: *\nAllow: /\nSitemap: ${SITE}sitemap.xml\n`);
+
 // Addresses used by the old site keep working.
 await write('paintings/index.html', redirect('../#paintings'));
 await write('contact/index.html', redirect('../about/#contact'));
-await write('404.html', `<!doctype html><meta charset="utf-8"><meta name="viewport" content="width=device-width"><title>Page not found</title><p style="font:1.2rem sans-serif;padding:2rem">This page does not exist. Go back to the start of the site to find the paintings.</p>`);
+await write('404.html', `<!doctype html><meta charset="utf-8"><meta name="viewport" content="width=device-width"><title>Page not found</title><p style="font:1.2rem sans-serif;padding:2rem">This page does not exist. <a href="/">See the paintings</a></p>`);
 await fs.copyFile(path.join(ROOT, 'scripts/style.css'), path.join(OUT, 'style.css'));
 await fs.copyFile(path.join(ROOT, 'scripts/viewer.js'), path.join(OUT, 'viewer.js'));
 await fs.copyFile(path.join(ROOT, 'node_modules/@fontsource-variable/ysabeau/files/ysabeau-latin-wght-normal.woff2'), path.join(OUT, 'ysabeau.woff2'));
