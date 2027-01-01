@@ -376,6 +376,48 @@ header nav a[aria-current] {
 }
 
 
+/* Exhibitions: years in a narrow column, shows beside them. */
+.shows {
+  display: grid;
+  grid-template-columns: 4.5rem minmax(0, 1fr);
+  max-width: 36em;
+  margin: 1.25rem 0 0;
+}
+
+.shows dt {
+  grid-column: 1;
+  padding-top: 0.9rem;
+  border-top: 1px solid var(--tile-background-hover);
+  font-variant-numeric: lining-nums;
+}
+
+.shows dd {
+  grid-column: 2;
+  margin: 0;
+  padding-bottom: 0.9rem;
+}
+
+.shows dt + dd {
+  padding-top: 0.9rem;
+  border-top: 1px solid var(--tile-background-hover);
+}
+
+.shows strong,
+.shows cite,
+.shows span {
+  display: block;
+  line-height: 1.4;
+}
+
+.shows strong {
+  font-weight: 500;
+}
+
+.shows span {
+  font-size: var(--share-size);
+}
+
+
 /* ---- Foot of the page: copyright ---- */
 
 footer {
