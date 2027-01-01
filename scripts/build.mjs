@@ -10,6 +10,8 @@ const NAME = 'Renate von Buelow Wilson';
 //const SITE = 'https://renatevonbuelow.github.io/';
 const SITE = 'https://renatevonbuelow.com/';
 const WIDTHS = [600, 1200, 2000];
+// Written into every image file, so the notice travels with saved copies.
+const COPYRIGHT = { IFD0: { Artist: NAME, Copyright: `Copyright ${NAME}. Not to be reproduced or used commercially without permission. ${SITE}` } };
 
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => `&#${c.charCodeAt(0)};`);
 const slugify = s => String(s).normalize('NFKD').replace(/[\u0300-\u036f]/g, '')
@@ -32,7 +34,7 @@ async function card(name, photos) {
     return { input: data, left: gap + i * (slot + gap) + Math.floor((slot - info.width) / 2), top: Math.floor((630 - info.height) / 2) };
   }));
   await sharp({ create: { width: 1200, height: 630, channels: 3, background: '#f3f4f2' } })
-    .composite(layers).jpeg({ quality: 86 }).toFile(path.join(OUT, 'img', name));
+    .composite(layers).withExif(COPYRIGHT).jpeg({ quality: 86 }).toFile(path.join(OUT, 'img', name));
 }
 
 // Resizes one photo; the copies carry no camera or location data.
@@ -44,11 +46,11 @@ async function processPhoto(ref) {
   const widths = [...new Set(WIDTHS.map(w => Math.min(w, info.width)))];
   for (const w of widths) {
     await sharp(data).resize(w).flatten({ background: '#fff' }).toColourspace('srgb')
-      .jpeg({ quality: 84, mozjpeg: true }).toFile(path.join(OUT, 'img', `${base}-${w}.jpg`));
+      .withExif(COPYRIGHT).jpeg({ quality: 84, mozjpeg: true }).toFile(path.join(OUT, 'img', `${base}-${w}.jpg`));
   }
   // Full resolution, opened by clicking a painting that is already enlarged.
   await sharp(data).flatten({ background: '#fff' }).toColourspace('srgb')
-    .jpeg({ quality: 92, mozjpeg: true }).toFile(path.join(OUT, 'img', `${base}-full.jpg`));
+    .withExif(COPYRIGHT).jpeg({ quality: 92, mozjpeg: true }).toFile(path.join(OUT, 'img', `${base}-full.jpg`));
   await card(`${base}-card.jpg`, [data]);
   return { base, widths, data, w: info.width, h: info.height };
 }
@@ -87,6 +89,7 @@ function page({ title, up, body, current, address = '', image, imageAlt = NAME, 
 <header><a class="name" href="${up || './'}">${NAME}</a>
 <nav>${nav('#paintings', 'Paintings &amp; prints', 'paintings')} ${nav('about/', 'About &amp; contact', 'about')}</nav></header>
 ${body}
+<footer>&copy; ${NAME}. Images may not be reproduced or used commercially without <a href="${up}about/#contact">permission</a>.</footer>
 <script data-goatcounter="https://renatevonbuelow.goatcounter.com/count"
         async src="//gc.zgo.at/count.js"></script>
 </body>
@@ -149,7 +152,7 @@ for (const [i, w] of shown.entries()) {
     // Shown when the link is shared. "What it shows" is left out here; it is for search engines and screen readers.
     shareTitle: `${w.title}, by ${NAME}`, shareText: [w.medium, w.size, w.year].filter(Boolean).join(', ') || 'Paintings and prints',
     facts: { '@type': 'VisualArtwork', name: w.title, url: `${SITE}paintings/${w.slug}/`, image: `${SITE}img/${w.photo.base}-${w.photo.widths.at(-1)}.jpg`,
-      description: w.description || undefined, artMedium: w.medium || undefined, size: w.size || undefined, dateCreated: w.year || undefined, creator: artist },
+      description: w.description || undefined, artMedium: w.medium || undefined, size: w.size || undefined, dateCreated: w.year || undefined, creator: artist, copyrightHolder: artist, copyrightNotice: `© ${NAME}` },
     about: [w.description, details(w) && [w.medium, w.size, w.year].filter(Boolean).join(', '), `By ${NAME}`].filter(Boolean).join('. ') + '.',
     body: `<main class="single"><a class="original" href="../../img/${w.photo.base}-full.jpg" target="_blank" rel="noopener" title="Open at full size">${picture(w.photo, '../../', '92vw', alt(w))}</a>
 <h1>${esc(w.title)}</h1>${details(w) ? `<p>${details(w)}</p>` : ''}
