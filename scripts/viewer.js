@@ -3,11 +3,13 @@ const viewer = document.getElementById('viewer');
 const links = [...document.querySelectorAll('.grid a')];
 const img = viewer.querySelector('img');
 const share = viewer.querySelector('.share');
+const ask = viewer.querySelector('.ask');
 let now = 0, startX = null;
 function show(i) {
   now = (i + links.length) % links.length;
   const a = links[now];
   share.textContent = 'Share';
+  if (ask) ask.href = a.dataset.ask;
   img.removeAttribute('src'); // do not leave the last painting above the new title
   img.src = a.dataset.full;
   img.alt = a.dataset.title;
