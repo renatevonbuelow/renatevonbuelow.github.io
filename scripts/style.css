@@ -43,7 +43,7 @@
   --text-font: Ysabeau, "Gill Sans", sans-serif;
   --text-size: 1.2rem;               /* menu, About text and painting captions */
   --footer-size: 0.95rem;            /* the copyright line at the foot of each page */
-  --share-size: 0.95rem;             /* the Share link under a full-screen painting */
+  --share-size: 0.95rem;             /* the Share and Ask links under a painting */
   --text-line-height: 1.55;          /* space between lines; higher is airier */
   --text-color: #202b22;
   --heading-size: 2rem;              /* "About", and titles on painting pages */
@@ -260,6 +260,16 @@ header nav a[aria-current] {
 #viewer strong {
   display: block;
   font-weight: 500;
+}
+
+#viewer .ask {
+  display: inline-block;
+  padding: 0.4rem 1rem;
+}
+
+/* "Ask about this painting", in both places it appears. */
+.ask {
+  font-size: var(--share-size);
 }
 
 #viewer .share {
