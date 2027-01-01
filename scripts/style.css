@@ -42,6 +42,7 @@
   /* ---- All other text ---- */
   --text-font: Ysabeau, "Gill Sans", sans-serif;
   --text-size: 1.2rem;               /* menu, About text and painting captions */
+  --footer-size: 0.95rem;            /* the copyright line at the foot of each page */
   --share-size: 0.95rem;             /* the Share link under a full-screen painting */
   --text-line-height: 1.55;          /* space between lines; higher is airier */
   --text-color: #202b22;
@@ -362,6 +363,14 @@ header nav a[aria-current] {
 
 .about h2 {
   margin-top: 2.5rem;
+}
+
+
+/* ---- Foot of the page: copyright ---- */
+
+footer {
+  padding: 1.5rem var(--page-gap) 2rem;
+  font-size: var(--footer-size);
 }
 
 
