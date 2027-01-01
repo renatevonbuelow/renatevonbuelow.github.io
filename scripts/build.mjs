@@ -170,11 +170,20 @@ if (about.photo) try {
   aboutCard = `${photo.base}-card.jpg`;
   portrait = picture(photo, '../', '(max-width: 700px) 92vw, 30rem', NAME);
 } catch (e) { warn(`Skipped the About photo: ${e.message}`); }
+// Exhibitions, newest year first. Each year is written once. With no shows, the section disappears.
+const { shows } = JSON.parse(await fs.readFile(path.join(ROOT, 'content/exhibitions.json'), 'utf8').catch(() => '{}'));
+const listed = (shows || []).filter(s => s?.title).sort((a, b) => (parseInt(b.year) || 0) - (parseInt(a.year) || 0));
+const exhibitions = listed.length ? `<h2 id="exhibitions">Selected exhibitions</h2>
+<dl class="shows">${[...new Set(listed.map(s => String(s.year ?? '')))].map(y => `
+<dt>${esc(y)}</dt>${listed.filter(s => String(s.year ?? '') === y).map(s => `
+<dd><strong>${esc(s.title)}</strong>${s.work ? `<cite>${esc(s.work)}</cite>` : ''}${s.venue ? `<span>${esc(s.venue)}</span>` : ''}</dd>`).join('')}`).join('')}
+</dl>
+` : '';
 await write('about/index.html', page({
   title: `About ${NAME}, artist in Concord, Massachusetts`, up: '../', current: 'about', address: 'about/', image: aboutCard, about: `About the painter ${NAME}, and how to contact her.`,
   body: `<main class="about${portrait ? '' : ' plain'}">${portrait}<div><h1>About</h1>
 ${String(about.text || '').split(/\r?\n\s*\r?\n/).filter(s => s.trim()).map(s => `<p>${esc(s.trim()).replace(/\n/g, '<br>')}</p>`).join('\n')}
-<h2 id="contact">Contact</h2><p>${[
+${exhibitions}<h2 id="contact">Contact</h2><p>${[
     about.email && `<a href="mailto:${esc(about.email)}">${esc(about.email)}</a>`,
     about.phone && `<a href="tel:${esc(about.phone.replace(/[^\d+]/g, ''))}">${esc(about.phone)}</a>`].filter(Boolean).join('<br>')}</p></div></main>`,
 }));
