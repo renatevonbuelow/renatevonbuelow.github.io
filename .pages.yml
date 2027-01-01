@@ -33,3 +33,21 @@ content:
       - { name: text, label: About text, type: text, description: "Leave an empty line between paragraphs" }
       - { name: email, label: Email, type: string }
       - { name: phone, label: Phone, type: string }
+
+  - name: exhibitions
+    label: Exhibitions
+    type: file
+    path: content/exhibitions.json
+    format: json
+    fields:
+      - name: shows
+        label: Exhibitions
+        description: "Shown on the About page, newest year first. Delete them all to hide the section"
+        type: object
+        list:
+          collapsible: { collapsed: true, summary: "{year}: {title}" }
+        fields:
+          - { name: year, label: Year, type: string, required: true }
+          - { name: title, label: Name of the show, type: string, required: true }
+          - { name: venue, label: Where, type: string, description: "For example: Concord Art, Concord, Massachusetts" }
+          - { name: work, label: Work shown, type: string, description: "Optional. The title of the painting or print" }
