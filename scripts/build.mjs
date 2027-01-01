@@ -58,7 +58,7 @@ const picture = (p, up, sizes, alt, extra = '') => {
   return `<img src="${src(p.widths.at(-1))}" srcset="${p.widths.map(w => `${src(w)} ${w}w`).join(', ')}" sizes="${sizes}" width="${p.w}" height="${p.h}" alt="${esc(alt)}"${extra}>`;
 };
 
-function page({ title, up, body, current, address = '', image, imageAlt = NAME, facts, shareTitle, shareText, about = `Paintings and prints by ${NAME}, an artist in Concord, Massachusetts. Flowers, gardens and still life.` }) {
+function page({ title, up, body, current, address = '', image, imageAlt = NAME, facts, shareTitle, shareText, about = `Paintings and prints by ${NAME}, an artist in Concord, Massachusetts. Flowers, landscapes, portraits and still life.` }) {
   const nav = (href, label, id) => `<a href="${up}${href}"${current === id ? ' aria-current="page"' : ''}>${label}</a>`;
   return `<!doctype html>
 <html lang="en">
