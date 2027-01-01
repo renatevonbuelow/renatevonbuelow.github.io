@@ -5,6 +5,9 @@ import sharp from 'sharp';
 
 const ROOT = process.env.SITE_ROOT || process.cwd();
 const OUT = path.join(ROOT, '_site');
+// TITLE is the name at the top of the site, in page titles and on shared links.
+// NAME is her full name, used in the copyright notice and descriptions.
+const TITLE = 'Renate von Buelow';
 const NAME = 'Renate von Buelow Wilson';
 // Link previews need full addresses. Update this if she moves to her own domain.
 //const SITE = 'https://renatevonbuelow.github.io/';
@@ -71,7 +74,7 @@ function page({ title, up, body, current, address = '', image, imageAlt = NAME, 
 <meta name="description" content="${esc(about)}">
 <link rel="canonical" href="${SITE}${address}">
 <meta property="og:type" content="website">
-<meta property="og:site_name" content="${NAME}">
+<meta property="og:site_name" content="${TITLE}">
 <meta property="og:title" content="${esc(shareTitle || title)}">
 <meta property="og:description" content="${esc(shareText || about)}">
 <meta property="og:url" content="${SITE}${address}">${image ? `
@@ -86,7 +89,7 @@ function page({ title, up, body, current, address = '', image, imageAlt = NAME, 
 <script type="application/ld+json">${JSON.stringify({ '@context': 'https://schema.org', ...facts }).replace(/</g, '\\u003c')}</script>` : ''}
 </head>
 <body>
-<header><a class="name" href="${up || './'}">${NAME}</a>
+<header><a class="name" href="${up || './'}">${TITLE}</a>
 <nav>${nav('#paintings', 'Paintings &amp; prints', 'paintings')} ${nav('about/', 'About &amp; contact', 'about')}</nav></header>
 ${body}
 <footer>&copy; ${NAME}. Images may not be reproduced or used commercially without <a href="${up}about/#contact">permission</a>.</footer>
@@ -130,12 +133,12 @@ const ask = w => about.email ? `mailto:${esc(about.email)}?subject=${encodeURICo
 
 // Words for search engines and screen readers: the title, plus what the painting shows if that is filled in.
 const alt = w => w.description ? `${w.title}: ${w.description}` : w.title;
-const artist = { '@type': 'Person', '@id': `${SITE}#artist`, name: NAME, url: SITE, jobTitle: 'Artist' };
+const artist = { '@type': 'Person', '@id': `${SITE}#artist`, name: TITLE, alternateName: NAME, url: SITE, jobTitle: 'Artist' };
 // Numbered paintings come first, lowest number first; the rest follow, newest first.
 const place = w => (w.position === '' || w.position == null || Number.isNaN(Number(w.position))) ? Infinity : Number(w.position);
 const shown = [...works].sort((a, b) => place(a) === place(b) ? 0 : place(a) - place(b));
 
-const home = shown.length ? `<main><h1 class="hidden" id="paintings">Paintings &amp; prints by ${NAME}</h1><ul class="grid">
+const home = shown.length ? `<main><h1 class="hidden" id="paintings">Paintings &amp; prints by ${TITLE}</h1><ul class="grid">
 ${shown.map((w, i) => `<li><a href="paintings/${w.slug}/" data-full="img/${w.photo.base}-${w.photo.widths.at(-1)}.jpg" data-original="img/${w.photo.base}-full.jpg" data-ask="${ask(w)}" data-title="${esc(w.title)}" data-details="${details(w)}">${picture(w.photo, '', '(max-width: 600px) 45vw, 30vw', alt(w), i > 3 ? ' loading="lazy"' : '')}</a></li>`).join('\n')}
 </ul></main>
 <dialog id="viewer" aria-label="Painting"><img alt=""><p><strong></strong><span></span><button class="share">Share</button>${about.email ? '<a class="ask">Ask about this painting</a>' : ''}</p>
@@ -146,15 +149,15 @@ if (shown.length) {
   await card('home-card.jpg', shown.slice(0, 3).map(w => w.photo.data));
   await sharp(shown[0].photo.data).resize(180, 180, { fit: 'cover', position: 'attention' }).png().toFile(path.join(OUT, 'icon.png'));
 }
-await write('index.html', page({ title: `${NAME} | Paintings and prints, Concord, Massachusetts`, up: '', body: home, facts: artist, current: 'paintings', image: shown.length && 'home-card.jpg' }));
+await write('index.html', page({ title: `${TITLE} | Paintings and prints, Concord, Massachusetts`, up: '', body: home, facts: artist, current: 'paintings', image: shown.length && 'home-card.jpg' }));
 
 for (const [i, w] of shown.entries()) {
   const link = (x, label) => x ? `<a href="../${x.slug}/">${label}: ${esc(x.title)}</a>` : '<span></span>';
   await write(`paintings/${w.slug}/index.html`, page({
-    title: `${alt(w)}, by ${NAME}`, up: '../../', current: 'paintings', address: `paintings/${w.slug}/`,
+    title: `${alt(w)}, by ${TITLE}`, up: '../../', current: 'paintings', address: `paintings/${w.slug}/`,
     image: `${w.photo.base}-card.jpg`, imageAlt: alt(w),
     // Shown when the link is shared. "What it shows" is left out here; it is for search engines and screen readers.
-    shareTitle: `${w.title}, by ${NAME}`, shareText: [w.medium, w.size, w.year].filter(Boolean).join(', ') || 'Paintings and prints',
+    shareTitle: `${w.title}, by ${TITLE}`, shareText: [w.medium, w.size, w.year].filter(Boolean).join(', ') || 'Paintings and prints',
     facts: { '@type': 'VisualArtwork', name: w.title, url: `${SITE}paintings/${w.slug}/`, image: `${SITE}img/${w.photo.base}-${w.photo.widths.at(-1)}.jpg`,
       description: w.description || undefined, artMedium: w.medium || undefined, size: w.size || undefined, dateCreated: w.year || undefined, creator: artist, copyrightHolder: artist, copyrightNotice: `© ${NAME}` },
     about: [w.description, details(w) && [w.medium, w.size, w.year].filter(Boolean).join(', '), `By ${NAME}`].filter(Boolean).join('. ') + '.',
@@ -180,7 +183,7 @@ const exhibitions = listed.length ? `<h2 id="exhibitions">Selected exhibitions</
 </dl>
 ` : '';
 await write('about/index.html', page({
-  title: `About ${NAME}, artist in Concord, Massachusetts`, up: '../', current: 'about', address: 'about/', image: aboutCard, about: `About the painter ${NAME}, and how to contact her.`,
+  title: `About ${TITLE}, artist in Concord, Massachusetts`, up: '../', current: 'about', address: 'about/', image: aboutCard, about: `About the painter ${NAME}, and how to contact her.`,
   body: `<main class="about${portrait ? '' : ' plain'}">${portrait}<div><h1>About</h1>
 ${String(about.text || '').split(/\r?\n\s*\r?\n/).filter(s => s.trim()).map(s => `<p>${esc(s.trim()).replace(/\n/g, '<br>')}</p>`).join('\n')}
 ${exhibitions}<h2 id="contact">Contact</h2><p>${[
