@@ -11,7 +11,7 @@ Paintings and text are edited in [Pages CMS](https://app.pagescms.org), which sa
 The build:
 
 - makes a web page for each painting
-- resizes the photos, trims plain white borders and removes camera and location data from the copies shown on the site
+- resizes the photos, trims plain white borders and removes camera meta information.
 - makes the preview pictures that appear when a link is shared
 - writes the page titles, descriptions and sitemap used by search engines
 
