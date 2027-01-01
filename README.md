@@ -1,32 +1,61 @@
-# Renate von Buelow Wilson: website
+# Renate von Buelow Wilson
 
-Paintings are entries in `content/paintings/`, photos are in `photos/`. Every saved change rebuilds and publishes the site.
+The website of the artist Renate von Buelow Wilson: **https://renatevonbuelow.com**
 
-## Setting up (once)
+It is a small, custom-built static site, hosted on GitHub Pages. It has a gallery of paintings and prints, a page for each work, and an About and contact page.
 
-1. Create a **public** GitHub repository and push these files to its `main` branch. (Free GitHub Pages needs a public repository.)
-2. In the repository: Settings > Pages > Source: **GitHub Actions**.
-3. Actions > **Import from old site** > Run workflow. This copies the photos, titles and About text from renatevonbuelow.com and removes the stand-ins. Do this while the old site is still up.
-4. Check the photos and titles. Items without a title on the old site arrive as "Untitled".
-5. Go to https://app.pagescms.org, sign in with GitHub and give it access to this repository only.
-6. In Pages CMS: Collaborators > Invite collaborator, and enter Renate's email. She does not need a GitHub account.
-7. Add a real phone photo through the editor as a test before handing over.
-8. When everyone is happy, point the domain: Settings > Pages > Custom domain, then change the DNS records where the domain is registered. Cancel Squarespace only after the new site works at the old address, and check first whether the domain is registered through Squarespace.
+## How it works
 
-Original photos in the repository are public, including any location stored in them. The copies shown on the site have that data removed.
+Paintings and text are edited in [Pages CMS](https://app.pagescms.org), which saves them to this repository. Every saved change rebuilds and publishes the site automatically, usually within a minute or two. Progress and any errors appear in the **Actions** tab.
 
-## For Renate
+The build:
 
-**Add a painting**
-1. Open the link in your invitation email and sign in with that email address.
-2. Click **Paintings**, then the button to add a new entry.
-3. Choose the photo, type the title, and fill in medium, size and year if you like.
-4. Click **Save**. It appears on the website after a minute or two.
+- makes a web page for each painting
+- resizes the photos, trims plain white borders and removes camera and location data from the copies shown on the site
+- makes the preview pictures that appear when a link is shared
+- writes the page titles, descriptions and sitemap used by search engines
 
-To change or remove a painting, click it in the list. To put a painting first in the gallery, tick "Show first in the gallery" on it.
+## What is where
 
-Photos need to be JPG, PNG or WebP. iPhone HEIC photos copied to a computer must be exported as JPG first.
+| Location | Contents |
+|---|---|
+| `content/paintings/` | One small file per painting: title, description, medium, size, year and position |
+| `content/about.json` | About text and contact details |
+| `photos/` | Original photos, which are never altered |
+| `scripts/build.mjs` | Builds the pages, and sets the site address and visitor counter |
+| `scripts/style.css` | Fonts, sizes, colours and layout, with the main settings at the top |
+| `scripts/viewer.js` | Full-screen view and Share button |
+| `.pages.yml` | The boxes shown in the Pages CMS editor |
+| `.github/workflows/publish.yml` | Publishes the site after each change |
 
-## On your own computer
+## Editing the content
 
-`npm ci`, then `npm run build` (output in `_site/`) and `npm test`.
+Sign in to Pages CMS, then choose **Paintings** or **About and contact**.
+
+- **Photo:** JPG, PNG or WebP. HEIC photos from an iPhone need to be exported as JPG first.
+- **Title:** use "Untitled" if there isn't one.
+- **What it shows:** a few plain words, used by search engines and read aloud by screen readers.
+- **Medium, Size, Year:** optional, shown under the title.
+- **Position:** the lowest number comes first. Paintings without a number follow, newest first.
+
+Deleting a painting removes it from the site but leaves its photo in `photos/`, where it can be deleted separately.
+
+## Changing the design
+
+Edit the SETTINGS section at the top of `scripts/style.css`. Each setting has a note beside it.
+
+To preview changes on a computer with Node.js 20 or later, run `npm ci`, then `npm run build`. The finished site is written to `_site/`.
+
+## Services used
+
+- **GitHub Pages:** hosting
+- **Squarespace:** registration and DNS records for renatevonbuelow.com
+- **Pages CMS:** editing
+- **GoatCounter:** visitor counts, without cookies
+- **Google Search Console:** search performance
+
+The DNS records at Squarespace connect the domain to this site and verify it with Google, so they need to stay in place.
+
+## Copyright
+
+All paintings, prints and photographs are © Renate von Buelow Wilson and may not be reproduced without permission. This repository is public because free GitHub Pages hosting requires it. That does not grant permission to reuse the images.
