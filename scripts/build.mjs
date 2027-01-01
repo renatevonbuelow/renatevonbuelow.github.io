@@ -124,6 +124,10 @@ for (const f of (await fs.readdir(dir).catch(() => [])).filter(f => f.endsWith('
 works.reverse(); // newest first
 
 const details = w => [w.medium, w.size, w.year].filter(Boolean).map(esc).join(', ');
+const about = JSON.parse(await fs.readFile(path.join(ROOT, 'content/about.json'), 'utf8'));
+// Opens an email to her that already names the painting and links to it.
+const ask = w => about.email ? `mailto:${esc(about.email)}?subject=${encodeURIComponent(`Your painting: ${w.title}`)}&amp;body=${encodeURIComponent(`\n\n\nThe painting: ${SITE}paintings/${w.slug}/`)}` : '';
+
 // Words for search engines and screen readers: the title, plus what the painting shows if that is filled in.
 const alt = w => w.description ? `${w.title}: ${w.description}` : w.title;
 const artist = { '@type': 'Person', '@id': `${SITE}#artist`, name: NAME, url: SITE, jobTitle: 'Artist' };
@@ -132,9 +136,9 @@ const place = w => (w.position === '' || w.position == null || Number.isNaN(Numb
 const shown = [...works].sort((a, b) => place(a) === place(b) ? 0 : place(a) - place(b));
 
 const home = shown.length ? `<main><h1 class="hidden" id="paintings">Paintings &amp; prints by ${NAME}</h1><ul class="grid">
-${shown.map((w, i) => `<li><a href="paintings/${w.slug}/" data-full="img/${w.photo.base}-${w.photo.widths.at(-1)}.jpg" data-original="img/${w.photo.base}-full.jpg" data-title="${esc(w.title)}" data-details="${details(w)}">${picture(w.photo, '', '(max-width: 600px) 45vw, 30vw', alt(w), i > 3 ? ' loading="lazy"' : '')}</a></li>`).join('\n')}
+${shown.map((w, i) => `<li><a href="paintings/${w.slug}/" data-full="img/${w.photo.base}-${w.photo.widths.at(-1)}.jpg" data-original="img/${w.photo.base}-full.jpg" data-ask="${ask(w)}" data-title="${esc(w.title)}" data-details="${details(w)}">${picture(w.photo, '', '(max-width: 600px) 45vw, 30vw', alt(w), i > 3 ? ' loading="lazy"' : '')}</a></li>`).join('\n')}
 </ul></main>
-<dialog id="viewer" aria-label="Painting"><img alt=""><p><strong></strong><span></span><button class="share">Share</button></p>
+<dialog id="viewer" aria-label="Painting"><img alt=""><p><strong></strong><span></span><button class="share">Share</button>${about.email ? '<a class="ask">Ask about this painting</a>' : ''}</p>
 <button class="prev" aria-label="Previous painting">&#8249;</button><button class="next" aria-label="Next painting">&#8250;</button><button class="close" aria-label="Close">&#215;</button></dialog>
 <script src="viewer.js"></script>`
   : '<main class="about plain"><h1 id="paintings">Paintings &amp; prints</h1><p>New work will be shown here soon.</p></main>';
@@ -155,12 +159,11 @@ for (const [i, w] of shown.entries()) {
       description: w.description || undefined, artMedium: w.medium || undefined, size: w.size || undefined, dateCreated: w.year || undefined, creator: artist, copyrightHolder: artist, copyrightNotice: `© ${NAME}` },
     about: [w.description, details(w) && [w.medium, w.size, w.year].filter(Boolean).join(', '), `By ${NAME}`].filter(Boolean).join('. ') + '.',
     body: `<main class="single"><a class="original" href="../../img/${w.photo.base}-full.jpg" target="_blank" rel="noopener" title="Open at full size">${picture(w.photo, '../../', '92vw', alt(w))}</a>
-<h1>${esc(w.title)}</h1>${details(w) ? `<p>${details(w)}</p>` : ''}
+<h1>${esc(w.title)}</h1>${details(w) ? `<p>${details(w)}</p>` : ''}${ask(w) ? `<p><a class="ask" href="${ask(w)}">Ask about this painting</a></p>` : ''}
 <nav class="turn" aria-label="More paintings">${link(shown[i - 1], 'Previous')}${link(shown[i + 1], 'Next')}</nav></main>`,
   }));
 }
 
-const about = JSON.parse(await fs.readFile(path.join(ROOT, 'content/about.json'), 'utf8'));
 let portrait = '', aboutCard = shown.length && 'home-card.jpg';
 if (about.photo) try {
   const photo = await processPhoto(about.photo);
