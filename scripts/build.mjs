@@ -58,7 +58,7 @@ const picture = (p, up, sizes, alt, extra = '') => {
   return `<img src="${src(p.widths.at(-1))}" srcset="${p.widths.map(w => `${src(w)} ${w}w`).join(', ')}" sizes="${sizes}" width="${p.w}" height="${p.h}" alt="${esc(alt)}"${extra}>`;
 };
 
-function page({ title, up, body, current, address = '', image, imageAlt = NAME, facts, about = `Paintings and prints by ${NAME}, an artist in Concord, Massachusetts. Flowers, gardens and still life.` }) {
+function page({ title, up, body, current, address = '', image, imageAlt = NAME, facts, shareTitle, shareText, about = `Paintings and prints by ${NAME}, an artist in Concord, Massachusetts. Flowers, gardens and still life.` }) {
   const nav = (href, label, id) => `<a href="${up}${href}"${current === id ? ' aria-current="page"' : ''}>${label}</a>`;
   return `<!doctype html>
 <html lang="en">
@@ -70,8 +70,8 @@ function page({ title, up, body, current, address = '', image, imageAlt = NAME, 
 <link rel="canonical" href="${SITE}${address}">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="${NAME}">
-<meta property="og:title" content="${esc(title)}">
-<meta property="og:description" content="${esc(about)}">
+<meta property="og:title" content="${esc(shareTitle || title)}">
+<meta property="og:description" content="${esc(shareText || about)}">
 <meta property="og:url" content="${SITE}${address}">${image ? `
 <meta property="og:image" content="${SITE}img/${image}">
 <meta property="og:image:width" content="1200">
@@ -146,6 +146,8 @@ for (const [i, w] of shown.entries()) {
   await write(`paintings/${w.slug}/index.html`, page({
     title: `${alt(w)}, by ${NAME}`, up: '../../', current: 'paintings', address: `paintings/${w.slug}/`,
     image: `${w.photo.base}-card.jpg`, imageAlt: alt(w),
+    // Shown when the link is shared. "What it shows" is left out here; it is for search engines and screen readers.
+    shareTitle: `${w.title}, by ${NAME}`, shareText: [w.medium, w.size, w.year].filter(Boolean).join(', ') || 'Paintings and prints',
     facts: { '@type': 'VisualArtwork', name: w.title, url: `${SITE}paintings/${w.slug}/`, image: `${SITE}img/${w.photo.base}-${w.photo.widths.at(-1)}.jpg`,
       description: w.description || undefined, artMedium: w.medium || undefined, size: w.size || undefined, dateCreated: w.year || undefined, creator: artist },
     about: [w.description, details(w) && [w.medium, w.size, w.year].filter(Boolean).join(', '), `By ${NAME}`].filter(Boolean).join('. ') + '.',
